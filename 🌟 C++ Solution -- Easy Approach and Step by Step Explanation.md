@@ -1,4 +1,4 @@
-## 01. 🌟 Shortest Cycle || C++ Solution 
+## 02. 🌟 Shortest Cycle || C++ Solution 
 
 The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/shortest-cycle/1)
 
