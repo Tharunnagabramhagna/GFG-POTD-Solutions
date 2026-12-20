@@ -1,177 +1,126 @@
 ## 01. 🌟 C++ Solution || Easy Approach and Step by Step Explanation
 
-The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/is-it-a-tree/1)
+The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/minimize-the-heights3351/1)
 
 ### Problem Description
 
-**Task:** Given an undirected graph with V vertices numbered from 0 to V - 1 and an edge list edges[][], where each edge is represented as [u, v], indicating an edge between vertices u and v, check whether the graph is a tree.Return true if the graph is a tree; otherwise, return false.Note: The input graph can have self-loops and multiple edges.Examples:Input: V = 4, edges = [[0, 1], [0, 2], [1, 2], [2, 3]] Output: false
+**Task:** Given an array arr[] representing the heights of n towers and a positive integer k. For each tower, perform exactly one of the following operations exactly once:Increase its height by k, orDecrease its height by k.After performing the operation on every tower, the height of any tower must not become negative.Return the minimum possible difference between the heights of the tallest and the shortest towers after modifying all the towers.Examples :Input: k = 2, arr[] = [1, 5, 8, 10]
 
 #### Examples
 
 ##### Example 1
 
-- **Explanation:** The graph contains a cycle, therefore it is not a tree.
+- **Output:**
+```text
+5
+```
+- **Explanation:** The array can be modified as [1+k, 5-k, 8-k, 10-k] = [3, 3, 6, 8]. The difference between the largest and the smallest is 8-3 = 5.
 
 ##### Example 2
 
 - **Input:**
 ```text
-V = 4, edges = [[0, 1], [1, 2], [2, 3]] Output: true
+k = 3, arr[] = [3, 9, 12, 16, 20]
 ```
-- **Explanation:** Every node is connected and the graph has no cycles, so it is a tree.
+- **Output:**
+```text
+11
+```
+- **Explanation:** The array can be modified as [3+k, 9+k, 12-k, 16-k, 20-k] = [6, 12, 9, 13, 17]. The difference between the largest and the smallest is 17-6 = 11.
 
 ### Time and Auxiliary Space Complexity
 
-- **Expected Time Complexity:** O(V + E)
-- **Expected Auxiliary Space Complexity:** O(V)
+- **Expected Time Complexity:** O(n log n)
+- **Expected Auxiliary Space Complexity:** O(1)
 
-### Accepted Solutions (3)
+### Accepted Solutions (2)
 
-#### Solution 1 (C++)
+#### Solution 1 (Java)
 
-- **Submitted:** 2026-12-17 20:49:26
+- **Submitted:** 2026-12-20 11:12:24
 - **Status:** Correct
 - **Marks:** 0
 
-```cpp
+```java
 class Solution {
-  public:
-    int findPar(int node, vector<int>& par) {
-        // base case
-        if(par[node] == node)
-            return node;
-        // recursive case
-        return par[node] = findPar(par[node], par);
-    }
-    bool isTree(int V, vector<vector<int>> &edges) {
-        // step-1 : Check the first condition for tree
-        // condition-1 : if E == V-1
-        if((int)edges.size() != V-1)
-            return false;
+    public int getMinDiff(int[] arr, int k) {
+        int n = arr.length;
         
-        // step-2 : Initialize the parent array]
-        vector<int> par(V);
-        iota(par.begin(), par.end(), 0);
+        // step-1 : Sort the Array
+        Arrays.sort(arr);
         
-        // step-3 : Check for cycles or self-loops
-        for(const auto& e : edges) {
-            int pU = findPar(e[0], par);
-            int pV = findPar(e[1], par);
+        // step-2 : Initialize the answer
+        int ans = arr[n-1] - arr[0];
+        
+        // step-3 : Parition the array into two halfs
+        // left half (+k) --> smaller towers --> min1, max1
+        // right half (-k) --> larger towers --> min2, max2
+        int min1 = arr[0] + k, max2 = arr[n-1] - k;
+        
+        // step-4 : Find the min difference in modified array
+        for(int i = 1; i < n; i++) {
+            // Edge Case
+            if(arr[i] - k < 0)
+                continue;
             
-            // same parent --> cycle or loop found case
-            if(pU == pV)
-                return false;
+            int max1 = arr[i-1] + k;
+            int min2 = arr[i] - k;
             
-            par[pU] = pV; // mark the parent
+            int currMin = Math.min(min1, min2);
+            int currMax = Math.max(max1, max2);
+            
+            ans = Math.min(ans, currMax - currMin);
         }
         
-        // step-4 : Found a tree case result
-        return true;
+        // step-5 : Return the final min height difference as result
+        return ans;
     }
-};
+}
 ```
 
-#### Solution 2 (C++)
+#### Solution 2 (Java)
 
-- **Submitted:** 2026-12-17 20:13:03
-- **Status:** Correct
-- **Marks:** 0
-
-```cpp
-class Solution {
-  public:
-    bool isTree(int V, vector<vector<int>> &edges) {
-        // step-1 : Check the first condition for tree
-        // condition-1 : if E == V-1
-        if((int)edges.size() != V-1)
-            return false;
-        
-        // step-2 : build a adjacency list
-        vector<vector<int>> adj(V);
-        for(const auto& e : edges) {
-            adj[e[0]].push_back(e[1]);
-            adj[e[1]].push_back(e[0]);
-        }
-        
-        // step-3 : Create a visited array and queue
-        vector<bool> vis(V, false);
-        queue<int> q;
-        
-        // Mark initial values
-        vis[0] = true;
-        q.push(0);
-        
-        while(!q.empty()) {
-            int u = q.front();
-            q.pop();
-            
-            // visit the neighbors of u
-            for(int v : adj[u]) {
-                // update for further iterations
-                if(!vis[v]) {
-                    vis[v] = true;
-                    q.push(v);
-                }
-            }
-        }
-        
-        return all_of(vis.begin(), vis.end(), [](bool v) {return v;});
-    }
-};
-```
-
-#### Solution 3 (C++)
-
-- **Submitted:** 2026-12-17 19:17:13
+- **Submitted:** 2026-12-19 14:18:08
 - **Status:** Correct
 - **Marks:** 4
 
-```cpp
+```java
 class Solution {
   public:
-    bool isTree(int V, vector<vector<int>> &edges) {
-        // step-1 : Check the tree condition-1
-        // Condition-1 : A Tree with V vertices must have V-1 edges
-        if((int)edges.size() != V-1)
-            return false;
+    int getMinDiff(vector<int> &arr, int k) {
+        int n = arr.size();
+        
+        // step-1 : Sort the array
+        sort(arr.begin(), arr.end());
+        
+        // step-2 : Initialize the answer
+        int ans = arr[n-1] - arr[0];
+        
+        // Apply greedy approach using partition of two halfs
+        // left group (+k) --> min1, max1
+        // right group (-k) --> min2, max2
+        // step-3 : Initialize the min1 and max2
+        int min1 = arr[0] + k, max2 = arr[n-1] - k;
+        
+        // step-4 : Find the optimal modified array's difference
+        for(int i = 1; i < n; i++) {
+            // Edge Case (avoid negative heights)
+            if(arr[i] - k < 0)
+                continue;
             
-        // step-2 : Build a Adjacency list
-        vector<vector<int>> adj(V);
-        for(const auto& e : edges) {
-            adj[e[0]].push_back(e[1]);
-            adj[e[1]].push_back(e[0]);
+            int max1 = arr[i - 1] + k; // same as min1 (intially)
+            int min2 = arr[i] - k; // min in right group 
+            
+            int currMin = min(min1, min2);
+            int currMax = max(max1, max2);
+            
+            ans = min(ans, currMax - currMin);
         }
         
-        // step-3 : Check the tree condition-2 
-        /* Condition-2 : Verify all V vertices belong to a single 
-        connected component */
-        vector<bool> vis(V, false);
-        queue<int> q;
-        
-        // Mark the initial values
-        q.push(0);
-        vis[0] = true;
-        int visCount = 0;
-        
-        while(!q.empty()) {
-            int u = q.front();
-            q.pop();
-            visCount++;
-            
-            // visit the neighbors of u
-            for(int v : adj[u]) {
-                // update for further iterations
-                if(!vis[v]) {
-                    vis[v] = true;
-                    q.push(v);
-                }
-            }
-        }
-        
-        // step-4 : Return the Final Result (with a final check)
-        return visCount == V;
+        // step-5 : return the final minimum difference of towers
+        return ans;
     }
 };
 ```
 
-*Generated on: 12/17/2026, 8:51:36 PM*
+*Generated on: 12/20/2026, 11:13:35 AM*
